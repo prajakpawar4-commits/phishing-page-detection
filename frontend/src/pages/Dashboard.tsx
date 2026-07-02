@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { TrendingUp, Shield, AlertCircle, Activity, Loader } from 'lucide-react';
+import { TrendingUp, Shield, AlertCircle, Activity, Loader, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { URLScan } from '../types';
 
@@ -28,19 +28,38 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('url_scans')
-        .select('*')
-        .order('scanned_at', { ascending: false })
-        .limit(50);
+      let scans: any[] = [];
+      // Try Supabase if configured; otherwise, or on error, fall back to localStorage
+      try {
+        const { data, error } = await supabase
+          .from('url_scans')
+          .select('*')
+          .order('scanned_at', { ascending: false })
+          .limit(50);
+        if (!error && Array.isArray(data)) scans = data;
+      } catch (e) {
+        // ignore supabase errors, we'll fall back to local
+        // eslint-disable-next-line no-console
+        console.warn('Supabase fetch failed, falling back to localStorage', e);
+      }
 
-      if (error) throw error;
-
-      const scans = data || [];
+      // Merge in localStorage scans (most recent first), dedupe by id
+      try {
+        const local = JSON.parse(localStorage.getItem('local_scans') || '[]');
+        if (Array.isArray(local) && local.length) {
+          const byId = new Map<string, any>();
+          scans.forEach((s: any) => { if (s.id) byId.set(String(s.id), s); });
+          local.forEach((l: any) => { if (l.id) byId.set(String(l.id), l); });
+          scans = Array.from(byId.values()).sort((a, b) => (new Date(b.scanned_at).getTime() - new Date(a.scanned_at).getTime()));
+          scans = scans.slice(0, 50);
+        }
+      } catch (e) {
+        // ignore local parse errors
+      }
       const phishing = scans.filter((s) => s.is_phishing);
       const safe = scans.filter((s) => !s.is_phishing);
       const avgConf = scans.length > 0
-        ? scans.reduce((sum, s) => sum + s.confidence_score, 0) / scans.length
+        ? scans.reduce((sum, s) => sum + (Number(s.confidence_score) || 0), 0) / scans.length
         : 0;
 
       setStats({
@@ -64,7 +83,7 @@ export default function Dashboard() {
 
   const timeData = recentScans.slice(0, 7).reverse().map((scan, index) => ({
     name: `Scan ${index + 1}`,
-    confidence: scan.confidence_score,
+    confidence: Number(scan.confidence_score) || 0,
     type: scan.is_phishing ? 'Phishing' : 'Safe',
   }));
 
@@ -122,6 +141,25 @@ export default function Dashboard() {
           <p className="text-gray-600">Real-time insights and statistics from URL scans</p>
         </div>
 
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-medium text-gray-700">Overview</h2>
+            <p className="text-sm text-gray-500">Summary of recent scans and model confidence</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                localStorage.removeItem('local_scans');
+                fetchDashboardData();
+              }}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-gray-100 hover:bg-gray-200 text-sm"
+            >
+              <Trash2 className="w-4 h-4 text-gray-600" />
+              Clear Local History
+            </button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {statCards.map((card, index) => (
             <div
@@ -175,7 +213,7 @@ export default function Dashboard() {
             <h2 className="text-xl font-semibold text-gray-900 mb-4">Detection Comparison</h2>
             {stats.totalScans > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={[{ safe: stats.safeUrls, phishing: stats.phishingDetected }]}>
+                <BarChart data={[{ name: 'Scans', safe: stats.safeUrls, phishing: stats.phishingDetected }]}> 
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis />
@@ -217,6 +255,36 @@ export default function Dashboard() {
               No data available
             </div>
           )}
+        </div>
+
+        <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200 mt-8">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Top Suspicious Domains</h2>
+          <div className="space-y-2">
+            {(() => {
+              const phishingOnly = recentScans.filter((s) => s.is_phishing);
+              const counts = new Map<string, number>();
+              phishingOnly.forEach((s) => {
+                try {
+                  const host = new URL(s.url).hostname.replace(/^www\./, '');
+                  counts.set(host, (counts.get(host) || 0) + 1);
+                } catch (e) {
+                  // ignore parse errors
+                }
+              });
+              const items = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+              if (items.length === 0) return <div className="text-gray-500">No suspicious domains in recent scans</div>;
+              return (
+                <ul className="divide-y">
+                  {items.map(([host, cnt]) => (
+                    <li key={host} className="py-2 flex items-center justify-between">
+                      <div className="text-sm text-gray-800">{host}</div>
+                      <div className="text-sm text-gray-600">{cnt} hits</div>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+          </div>
         </div>
       </div>
     </div>

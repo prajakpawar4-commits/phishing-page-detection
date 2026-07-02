@@ -1,0 +1,9 @@
+{
+  "rows_after_dedup": 5674,
+  "cv_accuracy_mean": 0.9996475770925111,
+  "cv_accuracy_std": 0.0007048458149779614,
+  "cv_roc_auc_mean": 0.9999743842364532,
+  "cv_roc_auc_std": 5.1231527093609236e-05,
+  "training_time_seconds": 2.5758514404296875,
+  "feature_count": 18
+}

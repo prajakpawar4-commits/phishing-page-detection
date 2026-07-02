@@ -7,6 +7,7 @@ export default function History() {
   const [scans, setScans] = useState<URLScan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [feedbackMap, setFeedbackMap] = useState<Record<string, any[]>>({});
   const [filter, setFilter] = useState<'all' | 'phishing' | 'safe'>('all');
 
   useEffect(() => {
@@ -16,14 +17,72 @@ export default function History() {
   const fetchScans = async () => {
     try {
       setLoading(true);
-      const { data, error: fetchError } = await supabase
-        .from('url_scans')
-        .select('*')
-        .order('scanned_at', { ascending: false })
-        .limit(100);
+      let scansFromDb: any[] = [];
+      try {
+        const { data, error: fetchError } = await supabase
+          .from('url_scans')
+          .select('*')
+          .order('scanned_at', { ascending: false })
+          .limit(100);
+        if (fetchError) throw fetchError;
+        scansFromDb = data || [];
+      } catch (dbErr) {
+        // log but continue to try local storage
+        // eslint-disable-next-line no-console
+        console.warn('Supabase fetch failed', dbErr);
+        scansFromDb = [];
+      }
 
-      if (fetchError) throw fetchError;
-      setScans(data || []);
+      // try to fetch feedbacks and build a map by scan_id
+      const fbMap: Record<string, any[]> = {};
+      try {
+        const { data: fbData, error: fbErr } = await supabase
+          .from('scan_feedback')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (!fbErr && fbData) {
+          for (const fb of fbData) {
+            const key = fb.scan_id || fb.url || 'unknown';
+            if (!fbMap[key]) fbMap[key] = [];
+            fbMap[key].push(fb);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to fetch feedbacks', e);
+      }
+
+      // load local scans fallback
+      let localScans: any[] = [];
+      try {
+        const raw = localStorage.getItem('local_scans');
+        if (raw) {
+          localScans = JSON.parse(raw) as any[];
+        }
+      } catch (e) {
+        console.warn('Failed to read local scans', e);
+      }
+
+      // Merge local scans (most recent first) with DB scans, avoiding id collisions
+      const merged = [...localScans, ...scansFromDb];
+
+      // include local feedbacks into the feedback map
+      try {
+        const rawFb = localStorage.getItem('local_feedback');
+        if (rawFb) {
+          const localFb = JSON.parse(rawFb) as any[];
+          for (const fb of localFb) {
+            const key = fb.scan_db_id || fb.url || 'unknown';
+            if (!fbMap[key]) fbMap[key] = [];
+            fbMap[key].push(fb);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to read local feedback', e);
+      }
+
+      setFeedbackMap(fbMap);
+      setScans(merged as URLScan[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch scan history');
     } finally {
@@ -154,7 +213,19 @@ export default function History() {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <p className="text-sm text-gray-900 max-w-md truncate">{scan.url}</p>
+                        <div>
+                          <p className="text-sm text-gray-900 max-w-md truncate">{scan.url}</p>
+                          {(() => {
+                            const fbs = feedbackMap[scan.id] || feedbackMap[scan.url] || [];
+                            if (!fbs || fbs.length === 0) return null;
+                            return (
+                              <div className="mt-1 flex items-center gap-2 text-xs text-gray-600">
+                                <span className="px-2 py-1 bg-yellow-50 border border-yellow-100 rounded">{fbs.length} feedback</span>
+                                <span className="text-gray-500">{fbs[0].reported_label}</span>
+                              </div>
+                            );
+                          })()}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
@@ -163,11 +234,15 @@ export default function History() {
                               className={`h-2 rounded-full ${
                                 scan.is_phishing ? 'bg-red-600' : 'bg-green-600'
                               }`}
-                              style={{ width: `${scan.confidence_score}%` }}
+                              style={{
+                                width: `${Math.max(0, Math.min(100, Number(scan.confidence_score) || 0))}%`,
+                              }}
                             ></div>
                           </div>
                           <span className="text-sm font-medium text-gray-900">
-                            {scan.confidence_score.toFixed(1)}%
+                            {Number.isFinite(Number(scan.confidence_score))
+                              ? `${Number(scan.confidence_score).toFixed(1)}%`
+                              : 'N/A'}
                           </span>
                         </div>
                       </td>
