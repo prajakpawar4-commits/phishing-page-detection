@@ -51,7 +51,7 @@ export default function About() {
               <Shield className="w-12 h-12 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">About PhishGuard</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">About PhishNex</h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             A real-time phishing detection system powered by machine learning, designed to protect users from malicious websites through intelligent URL analysis.
           </p>
@@ -66,7 +66,7 @@ export default function About() {
             Phishing attacks are one of the most common cyber threats, where attackers create fake websites that impersonate legitimate services to steal user credentials, financial information, and personal data. Traditional blacklist-based approaches fail to detect newly created phishing sites.
           </p>
           <p className="text-gray-700 leading-relaxed">
-            PhishGuard addresses this challenge by analyzing URL characteristics in real-time using machine learning techniques. The system examines multiple features including URL structure, domain patterns, and suspicious keywords to provide instant threat assessments with confidence scores.
+            PhishNex addresses this challenge by analyzing URL characteristics in real-time using machine learning techniques. The system examines multiple features including URL structure, domain patterns, and suspicious keywords to provide instant threat assessments with confidence scores.
           </p>
         </div>
 

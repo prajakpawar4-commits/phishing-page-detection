@@ -1,0 +1,19 @@
+{
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "roc_auc": 1.0,
+  "false_negative_rate": 0.0,
+  "true_positives": 526,
+  "false_positives": 0,
+  "true_negatives": 326,
+  "false_negatives": 0,
+  "rows_before_cleaning": 7000,
+  "rows_after_cleaning": 5674,
+  "train_size": 3971,
+  "validation_size": 851,
+  "test_size": 852,
+  "feature_count": 24,
+  "early_stopping_rounds": null
+}

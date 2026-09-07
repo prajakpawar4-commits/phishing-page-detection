@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pandas
+scikit-learn
+lightgbm
+joblib
+python-multipart
+requests
+pytest
+httpx2

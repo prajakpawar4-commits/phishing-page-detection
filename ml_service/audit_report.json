@@ -1,0 +1,24 @@
+{
+  "csv_path": "D:\\MAJOR_PROJECT\\Phishing page detection\\synthetic_merged_dataset_7k.csv",
+  "rows": 7000,
+  "cols": 20,
+  "duplicate_url_count": 1748,
+  "url_label_conflicts": 0,
+  "feature_auc": {
+    "url_length": 0.978106,
+    "num_dots": 0.5797257142857143,
+    "num_hyphens": 0.7847142857142857,
+    "num_slashes": 0.7832742040816326,
+    "num_questionmarks": 0.5817142857142857,
+    "num_equals": 0.5817142857142857,
+    "num_digits": 0.9698495918367347,
+    "has_ip_address": 0.585,
+    "has_http": 0.5815714285714286,
+    "has_https": 0.4184285714285715,
+    "domain_length": 0.5992109387755102,
+    "has_suspicious_words": 0.9537142857142857,
+    "subdomain_count": 0.5797257142857143
+  },
+  "high_auc_features": [],
+  "perfect_features": []
+}

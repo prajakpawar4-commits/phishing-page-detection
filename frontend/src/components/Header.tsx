@@ -23,7 +23,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               <Shield className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">PhishGuard</h1>
+              <h1 className="text-xl font-bold text-gray-900">PhishNex</h1>
               <p className="text-xs text-gray-500">Real-Time Protection</p>
             </div>
           </div>

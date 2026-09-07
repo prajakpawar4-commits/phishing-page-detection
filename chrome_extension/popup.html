@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishNex</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+
+            <div class="logo">
+
+                <div class="shield">
+                    🛡️
+                </div>
+
+                <div class="header-text">
+                    <h2>Phishnex</h2>
+                    <p>Real-Time Protection</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Current Website -->
+        <div class="card">
+
+            <span class="label">
+                CURRENT WEBSITE
+            </span>
+
+            <div class="website">
+
+                <span class="globe">🌐</span>
+
+                <input
+                    type="text"
+                    id="url"
+                    readonly
+                    placeholder="Detecting website...">
+
+            </div>
+
+        </div>
+
+
+        <!-- Scan Result -->
+        <div class="card result-card">
+
+            <div id="statusIcon" class="status-icon">
+                🟢
+            </div>
+
+            <div id="statusText" class="status-text safe">
+                SAFE
+            </div>
+
+            <div id="result" class="result-message">
+                Click Scan Website
+            </div>
+
+        </div>
+
+
+        <!-- Scan Button -->
+        <button id="scanBtn">
+            🛡️ Scan Website
+        </button>
+
+    </div>
+
+
+    <script src="popup.js"></script>
+
+</body>
+
+</html>
